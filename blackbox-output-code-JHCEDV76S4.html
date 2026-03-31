@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitGenius - Instant Personalized Fitness Plans</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        input, select {
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .results {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        }
+
+        .bmi-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .bmi-card {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .status {
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .status.underweight { background: #ffeaa7; color: #fdcb6e; }
+        .status.normal { background: #00b894; color: white; }
+        .status.overweight { background: #fd79a8; color: white; }
+        .status.obese { background: #e17055; color: white; }
+
+        .plan-section h3 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .exercise {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .meal {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00b894;
+        }
+
+        .calories {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .goal-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .fat-loss { background: #e17055; }
+        .muscle-gain { background: #00b894; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏋️‍♂️ FitGenius</h1>
+            <p class="subtitle">Get Your Personalized Workout & Diet Plan Instantly</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="weight" placeholder="70" step="0.1" required>
+                </div>
+                <div class="input-group">
+                    <label>Height (cm)</label>
+                    <input type="number" id="height" placeholder="175" step="0.1" required>
+                </div>
+                <div class="input-group">
+                    <label>Age</label>
+                    <input type="number" id="age" placeholder="25" required>
+                </div>
+                <div class="input-group">
+                    <label>Goal</label>
+                    <select id="goal" required>
+                        <option value="">Select Goal</option>
+                        <option value="fat-loss">Fat Loss</option>
+                        <option value="muscle-gain">Muscle Gain</option>
+                    </select>
+                </div>
+            </div>
+            <button class="generate-btn" onclick="generatePlan()">🚀 Generate My Plan</button>
+        </div>
+
+        <div class="results" id="results">
+            <!-- BMI Calculator -->
+            <div class="result-card bmi-card">
+                <div>
+                    <h3>📊 BMI Calculator</h3>
+                    <div id="bmiValue" class="calories"></div>
+                    <div id="bmiStatus" class="status"></div>
+                </div>
+                <div>
+                    <h3>🔥 Daily Calories</h3>
+                    <div id="dailyCalories" class="calories"></div>
+                    <div id="goalBadge"></div>
+                </div>
+            </div>
+
+            <!-- Workout Plan -->
+            <div class="result-card">
+                <h3>💪 Daily Workout Plan</h3>
+                <div id="workoutPlan"></div>
+            </div>
+
+            <!-- Diet Plan -->
+            <div class="result-card">
+                <h3>🍎 Diet Plan</h3>
+                <div id="dietPlan"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBMI(weight, height) {
+            return weight / Math.pow(height / 100, 2);
+        }
+
+        function getBMIStatus(bmi) {
+            if (bmi < 18.5) return { text: 'Underweight', class: 'underweight' };
+            if (bmi < 25) return { text: 'Normal', class: 'normal' };
+            if (bmi < 30) return { text: 'Overweight', class: 'overweight' };
+            return { text: 'Obese', class: 'obese' };
+        }
+
+        function calculateBMR(weight, height, age, gender = 'male') {
+            // Simplified Harris-Benedict equation (assuming male for demo)
+            return 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+        }
+
+        function calculateTDEE(bmr, activityLevel = 1.55) {
+            return bmr * activityLevel; // Moderately active
+        }
+
+        function generatePlan() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const age = parseInt(document.getElementById('age').value);
+            const goal = document.getElementById('goal').value;
+
+            if (!weight || !height || !age || !goal) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Calculate BMI
+            const bmi = calculateBMI(weight, height);
+            const bmiStatus = getBMIStatus(bmi);
+
+            // Calculate calories
+            const bmr = calculateBMR(weight, height, age);
+            let tdee = calculateTDEE(bmr);
+            let calories = tdee;
+
+            if (goal === 'fat-loss') {
+                calories = tdee * 0.85; // 15% deficit
+            } else if (goal === 'muscle-gain') {
+                calories = tdee * 1.15; // 15% surplus
+            }
+
+            // Update BMI
+            document.getElementById('bmiValue').textContent = `BMI: ${bmi.toFixed(1)}`;
+            const statusEl = document.getElementById('bmiStatus');
+            statusEl.textContent = bmiStatus.text;
+            statusEl.className = `status ${bmiStatus.class}`;
+
+            // Update calories
+            document.getElementById('dailyCalories').textContent = `${Math.round(calories)} kcal/day`;
+            const goalBadge = document.getElementById('goalBadge');
+            goalBadge.innerHTML = `<span class="goal-badge ${goal}">${goal.replace('-', ' ').toUpperCase()}</span>`;
+
+            // Generate workout plan
+            const workoutPlan = generateWorkoutPlan(goal);
+            document.getElementById('workoutPlan').innerHTML = workoutPlan;
+
+            // Generate diet plan
+            const dietPlan = generateDietPlan(goal, Math.round(calories));
+            document.getElementById('dietPlan').innerHTML = dietPlan;
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateWorkoutPlan(goal) {
+            const fatLossWorkouts = [
+                { name: 'HIIT Cardio (20 min)', sets: '4 rounds', details: '30s sprint / 30s walk' },
+                { name: 'Burpees', sets: '3x15', details: 'Full body burner' },
+                { name: 'Mountain Climbers', sets: '3x30s', details: 'Core + cardio' },
+                { name: 'Jump Squats', sets: '4x12', details: 'Lower body power' },
+                { name: 'Plank', sets: '3x45s', details: 'Core stability' }
+            ];
+
+            const muscleGainWorkouts = [
+                { name: 'Bench Press', sets: '4x8-10', details: 'Chest focus' },
+                { name: 'Deadlifts', sets: '4x6-8', details: 'Full posterior chain' },
+                { name: 'Pull-ups', sets: '4x8-12', details: 'Back & biceps' },
+                { name: 'Squats', sets: '4x8-10', details: 'Legs & core' },
+                { name: 'Overhead Press', sets: '3x10-12', details: 'Shoulders' }
+            ];
+
+            const workouts = goal === 'fat-loss' ? fatLossWorkouts : muscleGainWorkouts;
+            
+            return workouts.map(w => `
+                <div class="exercise">
+                    <strong>${w.name}</strong><br>
+                    <span style="color: #666;">${w.sets} - ${w.details}</span>
+                </div>
+            `).join('');
+        }
+
+        function generateDietPlan(goal, calories) {
+            const macros = {
+                fatLoss: { protein: 0.25, carbs: 0.40, fat: 0.35 },
+                'muscle-gain': { protein: 0.30, carbs: 0.50, fat: 0.20 }
+            };
+
+            const macro = macros[goal];
+            const protein = Math.round((calories * macro.protein) / 4);
+            const carbs = Math.round((calories * macro.carbs) / 4);
+            const fat = Math.round((calories * macro.fat) / 9);
+
+            const meals = goal === 'fat-loss' ? [
+                { time: 'Breakfast (400kcal)', food: '3 egg omelette, spinach, 1 slice wholegrain toast' },
+                { time: 'Lunch (500kcal)', food: 'Grilled chicken (150g), quinoa (100g), broccoli' },
+                { time: 'Snack (200kcal)', food: 'Greek yogurt (150g), berries' },
+                { time: 'Dinner (450kcal)', food: 'Baked salmon (120g), sweet potato, asparagus' }
+            ] : [
+                { time: 'Breakfast (600kcal)', food: 'Oats (80g), whey protein, banana, peanut butter' },
+                { time: 'Lunch (700kcal)', food: 'Beef (200g), brown rice (150g), mixed veggies' },
+                { time: 'Snack (400kcal)', food: 'Protein shake, almonds (30g), apple' },
+                { time: 'Dinner (650kcal)', food: 'Chicken breast (200g), potatoes (200g), salad' }
+            ];
+
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <strong>Macros:</strong> Protein: ${protein}g | Carbs: ${carbs}g | Fat: ${fat}g
+                </div>
+            `;
+
+            meals.forEach(meal => {
+                html += `
+                    <div class="meal">
+                        <strong>${meal.time}</strong><br>
+                        ${meal.food}
+                    </div>
+                `;
+            });
+
+            return html;
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generatePlan();
+            }
+        });
+    </script>
+</body>
+</html>
